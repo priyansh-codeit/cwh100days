@@ -33,7 +33,7 @@ EXPECTED = {
     82: "[300.0, 500.0]",
     93: "Python club opens",
     99: "3/3",
-    100: "100/100",
+    100: "0/100 days practiced",
 }
 
 
@@ -46,7 +46,11 @@ def check(day):
             "-X",
             "utf8",
             str(script),
-            *(["--demo"] if day in (75, 82) else []),
+            *(
+                ["--demo"]
+                if day in (75, 82)
+                else ["--db", ":memory:"] if day == 100 else []
+            ),
         ],
         input=INPUTS.get(day, "") + "\n",
         capture_output=True,
