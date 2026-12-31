@@ -16,10 +16,17 @@ def result(player, computer):
     return "Win" if beats[player] == computer else "Loss"
 
 
-player = input("Snake, water or gun? ").strip().lower()
-if player in beats:
-    computer = random.choice(list(beats))
-    print("Computer:", computer)
-    print(result(player, computer))
-else:
-    print("Unknown move")
+if __name__ == "__main__":
+    scores = {"Win": 0, "Draw": 0, "Loss": 0}
+    while True:
+        player = input("Snake, water, gun or q: ").strip().lower()
+        if player == "q":
+            break
+        if player not in beats:
+            print("Unknown move")
+            continue
+        computer = random.choice(list(beats))
+        outcome = result(player, computer)
+        scores[outcome] += 1
+        print("Computer:", computer, outcome)
+    print("Final score:", scores)

@@ -9,21 +9,62 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 
-def organize(folder):
-    images = sorted(
-        p for p in folder.iterdir() if p.is_file() and p.suffix.lower() == ".png"
+def plan(folder, extension="png"):
+    if not extension.isalnum():
+        raise ValueError("Use a simple extension such as png")
+    files = sorted(
+        p
+        for p in folder.iterdir()
+        if p.is_file()
+        and not p.is_symlink()
+        and p.suffix.lower() == "." + extension.lower()
     )
-    plan = [(src, folder / f"{i}.png") for i, src in enumerate(images, 1)]
-    if any(dst.exists() for src, dst in plan):
-        raise FileExistsError("A numbered file already exists")
-    for src, dst in plan:
-        print(src.name, "->", dst.name)
-        src.rename(dst)
+    changes = []
+    for i, src in enumerate(files, 1):
+        dest = folder / f"{i}.{extension.lower()}"
+        if src == dest:
+            continue
+        if dest.exists() or dest.is_symlink():
+            raise FileExistsError(f"Conflict: {dest}")
+        changes.append((src, dest))
+    return changes
 
 
-with TemporaryDirectory() as temp:
-    folder = Path(temp)
-    for name in ("tree.png", "notes.txt", "river.PNG"):
-        (folder / name).touch()
-    organize(folder)
-    print(sorted(p.name for p in folder.iterdir()))
+def apply(changes):
+    for src, dest in changes:
+        # Creating a hard link fails if the target appeared after the preview.
+        dest.hardlink_to(src)
+        src.unlink()
+
+
+def run(folder, extension, demo=False):
+    changes = plan(folder, extension)
+    for src, dest in changes:
+        print(src.name, "->", dest.name)
+    if not changes:
+        print("Nothing to rename")
+    elif demo or input("Type RENAME to apply: ") == "RENAME":
+        apply(changes)
+        print("Renamed", len(changes), "files")
+    else:
+        print("Cancelled")
+
+
+if __name__ == "__main__":
+    import sys
+
+    if sys.argv[1:] == ["--demo"]:
+        with TemporaryDirectory() as temp:
+            folder = Path(temp)
+            for name in ("tree.png", "notes.txt", "river.PNG"):
+                (folder / name).touch()
+            run(folder, "png", True)
+            print(sorted(p.name for p in folder.iterdir()))
+    else:
+        try:
+            path = input("Folder: ").strip()
+            if not path:
+                raise ValueError("Enter a folder")
+            run(Path(path).expanduser(), input("Extension [png]: ").strip() or "png")
+        except (OSError, ValueError) as error:
+            print("Stopped:", error)

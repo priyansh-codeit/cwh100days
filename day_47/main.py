@@ -22,13 +22,26 @@ def encode(word):
 def decode(word):
     if len(word) < 3:
         return word[::-1]
+    if len(word) < 9:
+        raise ValueError("A padded word needs at least nine characters")
     core = word[3:-3]
     return core[-1] + core[:-1]
 
 
-words = "I am new to Python".split()
-coded = [encode(word) for word in words]
-print(" ".join(coded))
-restored = [decode(word) for word in coded]
-assert restored == words
-print(" ".join(restored))
+def transform(message, operation):
+    import re
+
+    return re.sub(r"\S+", lambda match: operation(match.group()), message)
+
+
+if __name__ == "__main__":
+    while True:
+        mode = input("Encode, decode or quit (e/d/q): ").strip().lower()
+        if mode == "q":
+            break
+        if mode not in ("e", "d"):
+            continue
+        try:
+            print(transform(input("Message: "), encode if mode == "e" else decode))
+        except ValueError as error:
+            print(error)

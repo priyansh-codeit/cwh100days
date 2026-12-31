@@ -29,17 +29,32 @@ def fetch(topic, key):
     return response.json()
 
 
-parser = argparse.ArgumentParser()
-parser.add_argument("topic", nargs="?", default="python")
-parser.add_argument("--live", action="store_true")
-args = parser.parse_args()
-data = {
-    "articles": [{"title": "Python club opens"}, {"title": "College sports day"}, {}]
-}
-if args.live:
-    key = os.getenv("NEWS_API_KEY")
-    if not key:
-        parser.error("Set NEWS_API_KEY for live news")
-    data = fetch(args.topic, key)
-matches = list(headlines(data, args.topic))
-print("\n".join(matches) or "No matching headlines")
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("topic", nargs="?", default=None)
+    parser.add_argument("--live", action="store_true")
+    args = parser.parse_args()
+    args.topic = (args.topic or input("Topic [python]: ")).strip() or "python"
+    data = {
+        "articles": [
+            {"title": "Python club opens"},
+            {"title": "College sports day"},
+            {},
+        ]
+    }
+    if args.live:
+        key = os.getenv("NEWS_API_KEY")
+        if not key:
+            parser.error("Set NEWS_API_KEY for live news")
+        import requests
+
+        try:
+            data = fetch(args.topic, key)
+        except (requests.RequestException, ValueError) as error:
+            parser.error(f"News unavailable: {error}")
+    matches = list(headlines(data, args.topic))
+    print("\n".join(matches) or "No matching headlines")
+
+
+if __name__ == "__main__":
+    main()

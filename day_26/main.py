@@ -16,6 +16,13 @@ def greeting(hour):
     return "Good evening"
 
 
-for hour in (0, 11, 12, 17, 18, 23):
-    print(hour, greeting(hour))
-print("Now:", greeting(datetime.now().hour))
+if __name__ == "__main__":
+    name = input("Your name: ").strip() or "friend"
+    while True:
+        value = input("Local time in HH:MM (Enter for now): ").strip()
+        try:
+            clock = datetime.strptime(value, "%H:%M") if value else datetime.now()
+            break
+        except ValueError:
+            print("Use a 24-hour time like 18:30")
+    print(f"{greeting(clock.hour)}, {name}!")

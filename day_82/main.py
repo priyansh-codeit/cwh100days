@@ -25,8 +25,36 @@ def merge(sources, destination):
     writer.write(destination)
 
 
-output = BytesIO()
-merge([sample(300), sample(500)], output)
-pages = PdfReader(output).pages
-assert len(pages) == 2
-print([float(page.mediabox.width) for page in pages])
+from pathlib import Path
+from pypdf.errors import PyPdfError
+
+
+def merge_files(paths, target):
+    if len(paths) < 2:
+        raise ValueError("Choose at least two PDFs")
+    if target.suffix.lower() != ".pdf":
+        raise ValueError("Output must end in .pdf")
+    buffer = BytesIO()
+    merge([str(path) for path in paths], buffer)
+    pages = len(PdfReader(buffer).pages)
+    with target.open("xb") as file:
+        file.write(buffer.getvalue())
+    return pages
+
+
+if __name__ == "__main__":
+    import sys
+
+    if sys.argv[1:] == ["--demo"]:
+        output = BytesIO()
+        merge([sample(300), sample(500)], output)
+        print([float(page.mediabox.width) for page in PdfReader(output).pages])
+    else:
+        paths = []
+        while path := input("PDF path in merge order (Enter to finish): ").strip():
+            paths.append(Path(path).expanduser())
+        target = Path(input("New PDF path: ").strip()).expanduser()
+        try:
+            print("Pages written:", merge_files(paths, target))
+        except (OSError, ValueError, PyPdfError) as error:
+            sys.exit(f"Merge failed: {error}")

@@ -8,22 +8,57 @@ Try it: Add a remove_book method and test the count.
 
 class Library:
     def __init__(self):
-        self.books = []
-
-    def add_book(self, title):
-        self.books.append(title)
+        self.books = {}
 
     @property
     def count(self):
         return len(self.books)
 
-    def show(self):
-        print(f"{self.count} books")
-        for i, title in enumerate(self.books, 1):
-            print(i, title)
+    def update(self, action, title):
+        title = title.strip()
+        if not title:
+            raise ValueError("Enter a title")
+        key = title.casefold()
+        if action == "add":
+            if key in self.books:
+                raise ValueError("Already catalogued")
+            self.books[key] = (title, False)
+            return
+        if key not in self.books:
+            raise ValueError("Unknown book")
+        original, on_loan = self.books[key]
+        if action == "remove":
+            if on_loan:
+                raise ValueError("Return the book first")
+            del self.books[key]
+        elif action in ("borrow", "return"):
+            if on_loan == (action == "borrow"):
+                raise ValueError("Status already set")
+            self.books[key] = (original, not on_loan)
+        else:
+            raise ValueError("Unknown action")
+
+    def search(self, term=""):
+        for key, (title, on_loan) in sorted(self.books.items()):
+            if term.casefold() in key:
+                yield f"{title} · {'on loan' if on_loan else 'available'}"
 
 
-library = Library()
-library.add_book("Python Basics")
-library.add_book("Data Structures")
-library.show()
+if __name__ == "__main__":
+    library = Library()
+    print(
+        "Session library · add, borrow, return, remove or find followed by a title. List or q."
+    )
+    while True:
+        action, _, title = input("> ").strip().partition(" ")
+        action = action.lower()
+        if action == "q":
+            break
+        if action in ("find", "list"):
+            print(*library.search(title), sep="\n")
+            print("Total books:", library.count)
+        else:
+            try:
+                library.update(action, title)
+            except ValueError as error:
+                print(error)
