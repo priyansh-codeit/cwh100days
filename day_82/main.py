@@ -2,7 +2,7 @@
 
 Append documents in the requested order. Read the result back to verify the page count.
 
-Try it: Reverse the input list and compare the page widths.
+Try it: Reverse the --demo input list and compare the page widths.
 """
 
 from io import BytesIO

@@ -2,7 +2,7 @@
 
 Division gives a quotient, while % returns the remainder.
 
-Try it: Try 19 / 0 and check which operations still work.
+Try it: Enter 19 / 0 and check which operations still work.
 """
 
 

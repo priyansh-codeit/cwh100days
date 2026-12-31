@@ -2,7 +2,7 @@
 
 Sort files for predictable numbering. Check destinations first to avoid overwriting existing files.
 
-Try it: Add a text file and verify that it keeps its original name.
+Try it: Run with --demo and check that notes.txt keeps its name.
 """
 
 from pathlib import Path

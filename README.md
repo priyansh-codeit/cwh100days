@@ -1,5 +1,7 @@
 # 100 Days of Python
 
+[![Python lessons](https://github.com/priyansh-codeit/cwh100days/actions/workflows/python.yml/badge.svg)](https://github.com/priyansh-codeit/cwh100days/actions/workflows/python.yml)
+
 **Priyansh Yadav** · Learning Python with [CodeWithHarry](https://github.com/CodeWithHarry/100-days-of-code-youtube)
 
 I started with two lines of Python that print a greeting and a number. On Day 2,
@@ -7,7 +9,26 @@ I looked at how a voice assistant recognizes a question and chooses a response.
 Even the simple check for `"the time"` has a surprising limitation. It misses
 “What time is it?”
 
-[Start with Day 1](day_1/README.md) · [Trace the Jarvis example](day_2/README.md) · [Practice projects](#practice-projects) · [Run the examples](#run-the-examples)
+[Start with Day 1](day_1/README.md) · [11 projects](PROJECTS.md) · [46 practice labs](LABS.md) · [Daily index](#daily-lessons) · [Run the examples](#run-the-examples)
+
+## Day 100 · A study journal built with SQLite
+
+[Open the capstone](day_100/README.md) · [Read the code](day_100/main.py) · [See the tests](tests/test_journal.py)
+
+Log a study session, search past reflections and see which topics are due for review.
+The journal counts distinct days so that repeating a lesson adds practice time
+without inflating progress. Everything stays in a local SQLite file.
+
+```bash
+python day_100/main.py status
+python day_100/main.py review
+```
+
+## Three lessons to explore
+
+- **Why did both lists change?** Compare [identity](day_54/main.py) with [a nested copy](day_54/lab.py).
+- **What runs when a task times out?** Start with [two coroutines](day_96/main.py), then trace [cancellation and cleanup](day_96/lab.py).
+- **How do you check a parallel calculation?** Compare [a process pool](day_98/main.py) with [a split workload checked against a serial sum](day_98/lab.py).
 
 ## How to read this journal
 
@@ -20,6 +41,7 @@ takeaways in [my learning log](LEARNING_LOG.md) as I work through it.
 ## Practice projects
 
 Try the challenge first. Then compare your approach with the worked example.
+The [project guide](PROJECTS.md) includes commands, sample inputs and edge cases.
 
 | Project | Challenge | Solution | What to check |
 | --- | --- | --- | --- |
@@ -46,18 +68,22 @@ python day_39/main.py
 ```
 
 For the PDF and HTTP lessons, install the extra packages. Run the checks
-to execute one offline example per day with sample inputs.
+to verify an expected output fragment for every day and run each extra lab.
+The separate unit tests cover the projects and study journal. The
+[GitHub Actions workflow](.github/workflows/python.yml) is configured for Python
+3.10, 3.12 and 3.13.
 
 ```bash
 python -m pip install -r requirements.txt
+python -m unittest discover -v
 python check.py
 ```
 
 - **Day 2** keeps the [original Windows voice assistant](day_2/jarvis.py) separately. The checks run the text exercise.
-- **Days 75 and 82** use temporary files or in-memory PDFs.
+- **Days 75 and 82** prompt for real file paths. Use `--demo` for temporary files or in-memory PDFs. Read the [file notes](PROJECTS.md#working-with-files) before renaming files.
 - **Day 88** prints by default. For audio, install `pyttsx3` and run `python day_88/main.py --speak` with a working speech engine.
 - **Days 89 and 93** use the network only with `--live`. Day 93 reads `NEWS_API_KEY` from the environment for live results.
-- **Day 99** uses a short demo interval. Use `--help` for timer options.
+- **Day 99** uses a short demo interval. Use `--interactive` to set the interval and count.
 
 ## Daily lessons
 
@@ -161,7 +187,7 @@ python check.py
 | 64 | [Exercise 6 · Library](day_64/main.py) | Each library needs its own list of books. Creating the list in __init__ prevents accidental sharing. |
 | 65 | [Static methods](day_65/main.py) | A static method groups a utility with a class without requiring an instance or class argument. |
 | 66 | [Class and instance variables](day_66/main.py) | Instances share a class attribute until one assigns its own value under the same name. |
-| 67 | [Library solution](day_67/main.py) | Deriving the count from the list keeps it accurate after books are added or removed. |
+| 67 | [Library solution](day_67/main.py) | Deriving the count from the catalog keeps it accurate after books are added or removed. |
 | 68 | [Exercise 7 · Clear the clutter](day_68/main.py) | Select files by extension before generating sequential names. Preview changes first. |
 | 69 | [Class methods](day_69/main.py) | A class method receives the class as cls and can update shared settings. |
 | 70 | [Alternative constructors](day_70/main.py) | A class method can parse text and return a new instance by calling cls. |
@@ -209,4 +235,4 @@ python check.py
 | 97 | [Multithreading](day_97/main.py) | A thread pool can overlap waiting tasks. map collects results in the original order. |
 | 98 | [Multiprocessing](day_98/main.py) | Processes have separate interpreters. A main guard prevents child processes from starting new pools on import. |
 | 99 | [Water reminder solution](day_99/main.py) | A bounded loop stops after the requested number of reminders. The interval is in seconds. |
-| 100 | [Review and next steps](day_100/main.py) | Use the journal itself as a small project. Count available lessons separately from personal progress. |
+| 100 | [SQLite study journal](day_100/README.md) | Store attempts, schedule reviews, search reflections and export Markdown. |

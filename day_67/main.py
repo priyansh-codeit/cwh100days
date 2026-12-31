@@ -1,8 +1,8 @@
 """Day 67 · Library solution
 
-Deriving the count from the list keeps it accurate after books are added or removed.
+Deriving the count from the catalog keeps it accurate after books are added or removed.
 
-Try it: Add a remove_book method and test the count.
+Try it: Borrow a book, try to remove it, then return it and retry.
 """
 
 
