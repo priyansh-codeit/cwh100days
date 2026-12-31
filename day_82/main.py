@@ -29,4 +29,4 @@ output = BytesIO()
 merge([sample(300), sample(500)], output)
 pages = PdfReader(output).pages
 assert len(pages) == 2
-print([page.mediabox.width for page in pages])
+print([float(page.mediabox.width) for page in pages])
